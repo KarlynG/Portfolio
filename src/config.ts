@@ -1,108 +1,113 @@
-import CodeIcon from '@mui/icons-material/Code';
-import StorageIcon from '@mui/icons-material/Storage';
-import JavascriptIcon from '@mui/icons-material/Javascript';
-import HtmlIcon from '@mui/icons-material/Html';
-import CssIcon from '@mui/icons-material/Css';
-import DataObjectIcon from '@mui/icons-material/DataObject'; 
-import CloudIcon from '@mui/icons-material/Cloud'; 
-import TerminalIcon from '@mui/icons-material/Terminal'; 
-import MemoryIcon from '@mui/icons-material/Memory'; 
-import ApiIcon from '@mui/icons-material/Api'; 
-import GitHubIcon from '@mui/icons-material/GitHub'; 
-import WebIcon from '@mui/icons-material/Web'; 
-import CV from './assets/CV_KAR.pdf'
+import CV from './assets/Karlyn-Garcia-Rojas-CV.pdf';
 
+export interface Job {
+  company: string;
+  position: string;
+  date: string;
+  description: string[];
+  tech: string[];
+}
 
+export interface Project {
+  title: string;
+  description: string;
+  tags: string[];
+  sourceLink?: string;
+  demoLink?: string;
+  image?: string;
+}
 
+export interface SkillGroup {
+  label: string;
+  items: string[];
+}
 
 export const config = {
-  name: "Karlyn", 
-  location: "Santo Domingo, Dominican Republic", 
+  name: 'Karlyn',
+  fullName: 'Karlyn Garcia Rojas',
+  role: 'Full Stack Developer',
+  location: 'Santo Domingo, Dominican Republic',
   links: {
-    linkedIn: "https://www.linkedin.com/in/karlyn-gabriel-garcia-rojas-4446b0246/", 
-    github: "https://github.com/karlyng", 
-    email: "mailto:karlyn251@hotmail.com", 
+    linkedIn: 'https://www.linkedin.com/in/karlyn-gabriel-garcia-rojas-4446b0246/',
+    github: 'https://github.com/KarlynG',
+    email: 'karlyn251@hotmail.com',
   },
-  cvPath: CV, 
+  cvPath: CV,
+
   hero: {
-    title: "Software Engineer Specializing in Web & FullStack Applications",
-    subtitle: "Hi, I'm Karlyn. I create solutions across all layers of software engineering.", 
+    status: 'Open to contract work',
+    title: 'Full stack developer for .NET, React and Azure',
+    subtitle:
+      "I build APIs, web apps and the cloud setup behind them. I've been doing it for 6 years, and I work remotely from Santo Domingo (UTC-4), so my hours overlap with US business hours.",
   },
-  buttons: {
-    work: "See my Work",
-    cv: "Download CV",
-  },
-  
+
+  about: [
+    'I started writing code as a hobby and it turned into my career. Most of what I do is full stack work: a .NET API, the database behind it and a React front end on top.',
+    'At Solvex I led the development team. We built REST APIs and single page apps for clients, plus chatbots and voicebots that ran on Azure. Now I work at Banreservas on the bank\u2019s internal applications, and a big part of that is moving older .NET Framework apps to current .NET.',
+    'I speak Spanish and English (C1).',
+  ],
+
+  skills: [
+    { label: 'Backend', items: ['C#', '.NET 8', 'ASP.NET Core Web API', 'Node.js', 'Hangfire'] },
+    { label: 'Frontend', items: ['React', 'TypeScript', 'JavaScript', 'Next.js', 'Vue'] },
+    {
+      label: 'Cloud and DevOps',
+      items: ['Azure App Service', 'Azure Functions', 'Blob Storage', 'Azure AI services', 'Azure DevOps pipelines', 'Docker', 'Git'],
+    },
+    { label: 'Data', items: ['SQL Server', 'PostgreSQL', 'MySQL', 'Firebase'] },
+    { label: 'Practices', items: ['Clean Architecture', 'DDD', 'xUnit', 'TDD', 'Scrum'] },
+  ] as SkillGroup[],
+
   workExperience: [
     {
-      company: "Banco de Reservas",
-      position: "Administrative Applications Engineer",
-      date: "Jan 2024 - Present",
+      company: 'Banco de Reservas (Banreservas)',
+      position: 'Administrative Applications Engineer',
+      date: 'Jan 2024 - Present',
       description: [
-        "Maintain legacy applications",
-        "Improve and create micro services",
-        "Migrate old applications to a more modern stack",
+        'Build and maintain full stack internal applications for the bank\u2019s administrative areas.',
+        'Move older applications to a current .NET stack and split them into smaller services.',
+        'Keep legacy systems running and fix issues together with the teams that rely on them.',
       ],
-      techStack: [ 
-        { name: "C#", icon: CodeIcon },
-        { name: "JavaScript", icon: JavascriptIcon },
-        { name: "TypeScript", icon: CodeIcon }, 
-        { name: "SQL Server", icon: StorageIcon },
-        { name: ".NET Core", icon: CodeIcon },
-        { name: ".NET Framework", icon: CodeIcon },
-        { name: "Git", icon: GitHubIcon },
-        { name: "jQuery", icon: CodeIcon }, 
-      ],
+      tech: ['C#', '.NET Core', '.NET Framework', 'TypeScript', 'JavaScript', 'SQL Server', 'Git'],
     },
     {
-      company: "Solvex Dominican",
-      position: "Full Stack Developer",
-      date: "August 2020 - Jan 2024",
+      company: 'Solvex Dominicana',
+      position: 'Software Developer Lead',
+      date: 'Aug 2020 - Jan 2024',
       description: [
-        "Developed API'S and SPA's",
-        "Applied different architectures and methodologies as team leader.",
-        "Learned and implemented AI services both in cloud and on premise.",
+        'Built REST APIs, microservices and single page apps with .NET 6, 7 and 8, using Clean Architecture.',
+        'Took chatbot and voicebot projects from first version to production on Azure, using LUIS, QnA Maker, Speech Service and Blob Storage.',
+        'Set up AI services both in the cloud and on premises, depending on what each client needed.',
+        'As team lead, reviewed the team\u2019s code and took part in sprint planning, stand-ups and retros.',
       ],
-      techStack: [ 
-        { name: "JavaScript", icon: JavascriptIcon },
-        { name: "HTML", icon: HtmlIcon },
-        { name: "CSS", icon: CssIcon },
-        { name: "jQuery", icon: CodeIcon }, 
-        { name: "C#", icon: CodeIcon },
-        { name: ".Net", icon: CodeIcon }, 
-        { name: "Entity Framework", icon: DataObjectIcon },
-        { name: "SQL Server", icon: StorageIcon },
-        { name: "Azure", icon: CloudIcon },
-        { name: "DevOps", icon: TerminalIcon },
-        { name: "AI", icon: MemoryIcon },
-        { name: "React", icon: WebIcon }, 
-        { name: "Vue", icon: WebIcon }, 
-        { name: "REST APIs", icon: ApiIcon },
-      ],
+      tech: ['C#', '.NET', 'Entity Framework', 'SQL Server', 'Azure', 'Azure DevOps', 'React', 'Vue', 'REST APIs'],
     },
-    
-  ],
-  
+  ] as Job[],
+
   projects: [
+    // The new project goes first once it's deployed. Copy this block and fill it in:
+    // {
+    //   title: 'Project name',
+    //   description: 'One or two plain sentences on what it does and how it is built.',
+    //   tags: ['.NET 8', 'React', 'Azure'],
+    //   demoLink: 'https://...',
+    //   sourceLink: 'https://github.com/KarlynG/...',
+    //   image: '/projects/project-name.png',
+    // },
     {
-      title: "PacaStock",
-      description: "PacaStock is a comprehensive system designed for managing inventory, sales, and clients within clothing and wholesale businesses.",
-      image: "https://gabriel7729.github.io/my-portafolio/assets/images/projects/pacastock-dashboard.jpg", 
-      sourceLink: "https://github.com/KarlynG", 
-      tags: ["React", "MantineUI", "C#", ".Net Core", "PostGreSQL"], 
+      title: 'CoinTracker',
+      description:
+        'Personal finance app for tracking spending and budgets. The API follows Clean Architecture, uses Firebase for sign-in, runs background jobs with Hangfire and is packaged with Docker.',
+      tags: ['.NET 8', 'PostgreSQL', 'React', 'TypeScript', 'Firebase', 'Hangfire', 'Docker'],
+      sourceLink: 'https://github.com/KarlynG/CoinTracker',
+      image: 'https://gabriel7729.github.io/my-portafolio/assets/images/projects/cointracker-dashboard.png',
     },
-    {
-      title: "CoinTracker",
-      description: "CoinTracker is a streamlined personal finance application designed to provide users with a clear and intuitive overview of their financial budgets, spending, and transactions.",
-      image: "https://gabriel7729.github.io/my-portafolio/assets/images/projects/cointracker-dashboard.png", 
-      sourceLink: "https://github.com/KarlynG/CoinTracker",
-      tags: ["C#", ".Net Core", "Firebase", "PostgreSQL", "React", "Typescript", "CSS"],
-    },
-    
-  ],
+  ] as Project[],
+
+  contact: {
+    title: 'Have a contract role or a project in mind?',
+    text: 'Send me an email with a few lines about it and I\u2019ll get back to you.',
+  },
 };
 
-
-export const replaceNamePlaceholder = (text: string): string => {
-    return text.replace(/\[Name\]/g, config.name);
-}
+export const mailto = `mailto:${config.links.email}`;
