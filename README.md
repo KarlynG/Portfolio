@@ -6,10 +6,13 @@ This is the source code for my personal portfolio website, showcasing my skills,
 
 ## Features
 
-*   **Hero Section:** Introduces who I am and what I do.
-*   **Work Experience:** An interactive timeline detailing my professional background and the technologies used in each role.
-*   **Notable Projects:** A gallery of selected projects with descriptions, images, technology tags, and links to source code.
-*   **About Me:** A brief section providing more personal or professional context.
+*   **Intro:** Who I am, what I work with and how to reach me.
+*   **Experience:** Each role with what I did and the stack I used.
+*   **Skills:** Grouped by backend, frontend, cloud and DevOps, data and practices.
+*   **About and Projects:** A short background and the projects I've built.
+*   **Contact:** Email and LinkedIn.
+
+All the text lives in `src/config.ts`, so updating the site usually means editing that one file.
 *   **Responsive Design:** Adapts to different screen sizes.
 *   **Animations:** Subtle animations using Framer Motion to enhance user experience.
 
@@ -29,7 +32,7 @@ To run this project locally:
 1.  **Clone the repository:**
     ```bash
     git clone https://github.com/KarlynG/Portfolio.git
-    cd react-portfolio
+    cd Portfolio
     ```
 2.  **Install dependencies:**
     ```bash
