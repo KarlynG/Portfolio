@@ -10,10 +10,11 @@ interface SectionProps {
   title?: string;
   kicker?: string;
   alt?: boolean;
+  wide?: boolean;
   children: React.ReactNode;
 }
 
-const Section: React.FC<SectionProps> = ({ id, title, kicker, alt, children }) => {
+const Section: React.FC<SectionProps> = ({ id, title, kicker, alt, wide, children }) => {
   const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.1 });
 
   return (
@@ -27,7 +28,7 @@ const Section: React.FC<SectionProps> = ({ id, title, kicker, alt, children }) =
         scrollMarginTop: '64px',
       }}
     >
-      <Container maxWidth="md">
+      <Container maxWidth={wide ? 'lg' : 'md'}>
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}

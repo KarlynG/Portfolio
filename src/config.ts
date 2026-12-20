@@ -8,6 +8,17 @@ export interface Job {
   tech: string[];
 }
 
+export interface ProjectShot {
+  src: string;
+  caption: string;
+  device: 'desktop' | 'mobile';
+}
+
+export interface ProjectLink {
+  label: string;
+  href: string;
+}
+
 export interface Project {
   title: string;
   description: string;
@@ -15,6 +26,16 @@ export interface Project {
   sourceLink?: string;
   demoLink?: string;
   image?: string;
+  // Projects with a preview get the clickable card and the details window.
+  tagline?: string;
+  draft?: boolean;
+  preview?: { desktop: string; mobile: string };
+  gallery?: ProjectShot[];
+  highlights?: string[];
+  architecture?: string;
+  specs?: SkillGroup[];
+  liveLinks?: ProjectLink[];
+  codeNote?: string;
 }
 
 export interface SkillGroup {
@@ -85,15 +106,82 @@ export const config = {
   ] as Job[],
 
   projects: [
-    // The new project goes first once it's deployed. Copy this block and fill it in:
-    // {
-    //   title: 'Project name',
-    //   description: 'One or two plain sentences on what it does and how it is built.',
-    //   tags: ['.NET 8', 'React', 'Azure'],
-    //   demoLink: 'https://...',
-    //   sourceLink: 'https://github.com/KarlynG/...',
-    //   image: '/projects/project-name.png',
-    // },
+    {
+      title: 'ShiftSwap',
+      tagline: 'Shift scheduling and swaps for small teams',
+      draft: true,
+      description:
+        'Managers plan the week in a web admin and staff trade shifts from their phones. Every change goes through a rules engine that checks roles, overlapping shifts, rest time and weekly hours, and says in plain words why a swap can\u2019t happen.',
+      tags: ['.NET 10', 'Angular', 'Expo', 'Service Bus', 'Azure', 'Bicep'],
+      preview: { desktop: '/projects/shiftswap/desktop.jpg', mobile: '/projects/shiftswap/mobile.jpg' },
+      gallery: [
+        { src: '/projects/shiftswap/landing.jpg', caption: 'Landing page for the demo', device: 'desktop' },
+        { src: '/projects/shiftswap/desktop.jpg', caption: 'Manager admin: planning the week by position', device: 'desktop' },
+        { src: '/projects/shiftswap/dashboard.jpg', caption: 'Manager dashboard with the guided tour', device: 'desktop' },
+        { src: '/projects/shiftswap/staff-pick.jpg', caption: 'Staff app: pick someone from the demo team', device: 'mobile' },
+        { src: '/projects/shiftswap/mobile.jpg', caption: 'Staff app: my week and the next shift', device: 'mobile' },
+        { src: '/projects/shiftswap/staff-grabs.jpg', caption: 'Staff app: shifts up for grabs', device: 'mobile' },
+      ],
+      highlights: [
+        'Rules engine for positions, overlapping shifts, minimum rest and weekly hour caps. Each rule explains itself in one sentence.',
+        'Offer, claim and approve swaps. The rules run again at each step, and optimistic concurrency stops two people from taking the same shift.',
+        'Events go through an outbox into Azure Service Bus. A worker skips duplicate messages and sends push notifications through Expo.',
+        'Stripe webhooks in test mode, checked by signature and applied only once.',
+        'Dashboard cached with HybridCache and Redis, plus a per-user rate limit that holds across replicas.',
+      ],
+      architecture:
+        'The API saves each change and its events in one transaction. A publisher sends the events to a Service Bus queue, and a separate worker handles them with retries and a dead-letter queue after five tries. Everything on Azure is defined in Bicep and deployed from GitHub Actions.',
+      specs: [
+        { label: 'Backend', items: ['.NET 10', 'ASP.NET Core', 'EF Core', 'PostgreSQL', 'Background worker'] },
+        { label: 'Frontend', items: ['Angular (manager admin)', 'Expo / React Native (staff app)', 'TypeScript'] },
+        {
+          label: 'Cloud',
+          items: ['Container Apps', 'Static Web Apps', 'Service Bus', 'Azure Managed Redis', 'Key Vault', 'Bicep', 'GitHub Actions'],
+        },
+        { label: 'Testing', items: ['xUnit', 'Testcontainers', 'Vitest', 'Playwright', 'Jest'] },
+      ],
+      liveLinks: [
+        { label: 'Manager admin', href: 'https://orange-bay-00ed7d30f.5.azurestaticapps.net' },
+        { label: 'Staff app', href: 'https://black-sea-0d81ced0f.5.azurestaticapps.net' },
+      ],
+      codeNote: 'The source code is private for now.',
+    },
+    {
+      title: 'StatusPing',
+      tagline: 'Uptime monitor with a public status page',
+      draft: true,
+      description:
+        'It checks a list of sites on a schedule, opens an incident when one goes down, sends a signed webhook and shows it all on a status page that works on a phone. There\u2019s a demo service on the page that you can switch off to watch an incident get caught, alerted and closed.',
+      tags: ['.NET 10', 'Kafka', 'Kubernetes', 'Terraform', 'API Management', 'React'],
+      preview: { desktop: '/projects/statusping/desktop.jpg', mobile: '/projects/statusping/mobile.jpg' },
+      gallery: [
+        { src: '/projects/statusping/desktop.jpg', caption: 'Status page with the break-it demo', device: 'desktop' },
+        { src: '/projects/statusping/down.jpg', caption: 'While the demo service is down', device: 'desktop' },
+        { src: '/projects/statusping/pipeline.jpg', caption: 'Live view of the pipeline, with Kafka partition and offset', device: 'desktop' },
+        { src: '/projects/statusping/break-it.jpg', caption: 'Each step of an incident, timed from real events', device: 'desktop' },
+        { src: '/projects/statusping/tour.jpg', caption: 'Short guided tour on the first visit', device: 'desktop' },
+        { src: '/projects/statusping/mobile.jpg', caption: 'Phone layout', device: 'mobile' },
+      ],
+      highlights: [
+        'Check results go through Kafka (Event Hubs in Azure), keyed by monitor so they arrive in order.',
+        'The incident worker records each check id in the same transaction as the change, so repeated messages are skipped.',
+        'Alerts go out through an outbox with retries and backoff, signed with HMAC-SHA256 and a timestamp to stop replays.',
+        'One trace per check with OpenTelemetry, from the HTTP probe through Kafka to the webhook.',
+        'Public API published through API Management, with v1 and v2 routes and a rate limit.',
+      ],
+      architecture:
+        'A checker publishes results to Kafka, an incident worker decides when a site is down and writes to Postgres and Redis, and the API serves the status page through API Management. The Helm chart and the Terraform for AKS are tested in CI on a kind cluster and with terraform test, and it hasn\u2019t run on a real AKS cluster yet.',
+      specs: [
+        { label: 'Backend', items: ['.NET 10', 'ASP.NET Core', 'Confluent.Kafka', 'PostgreSQL', 'Redis'] },
+        { label: 'Frontend', items: ['React status page'] },
+        {
+          label: 'Cloud and DevOps',
+          items: ['AKS', 'Helm', 'Event Hubs', 'API Management', 'Key Vault', 'Workload identity', 'Terraform', 'OpenTelemetry'],
+        },
+        { label: 'Testing', items: ['xUnit', 'Kubernetes end-to-end on kind', 'terraform test', 'Event Hubs emulator'] },
+      ],
+      codeNote: 'There\u2019s no public demo or source code yet.',
+    },
     {
       title: 'CoinTracker',
       description:
