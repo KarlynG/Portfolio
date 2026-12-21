@@ -1,54 +1,22 @@
-import React from 'react';
-import Box from '@mui/material/Box';
-import Container from '@mui/material/Container';
-import Typography from '@mui/material/Typography';
-import { motion } from 'framer-motion';
-import { useInView } from 'react-intersection-observer';
+import type { ReactNode } from 'react';
 
-interface SectionProps {
+interface Props {
   id: string;
-  title?: string;
-  kicker?: string;
-  alt?: boolean;
-  wide?: boolean;
-  children: React.ReactNode;
+  title: string;
+  lead?: string;
+  children: ReactNode;
 }
 
-const Section: React.FC<SectionProps> = ({ id, title, kicker, alt, wide, children }) => {
-  const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.1 });
-
-  return (
-    <Box
-      id={id}
-      component="section"
-      ref={ref}
-      sx={{
-        py: { xs: 8, md: 11 },
-        bgcolor: alt ? 'background.paper' : 'background.default',
-        scrollMarginTop: '64px',
-      }}
-    >
-      <Container maxWidth={wide ? 'lg' : 'md'}>
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5, ease: 'easeOut' }}
-        >
-          {kicker && (
-            <Typography variant="overline" color="primary" sx={{ letterSpacing: '0.12em' }}>
-              {kicker}
-            </Typography>
-          )}
-          {title && (
-            <Typography variant="h4" component="h2" sx={{ fontWeight: 700, mb: 5 }}>
-              {title}
-            </Typography>
-          )}
-          {children}
-        </motion.div>
-      </Container>
-    </Box>
-  );
-};
+const Section = ({ id, title, lead, children }: Props) => (
+  <section id={id} className="section" aria-labelledby={`${id}-title`}>
+    <div className="col">
+      <div className="section-head">
+        <h2 id={`${id}-title`}>{title}</h2>
+        {lead && <p>{lead}</p>}
+      </div>
+      {children}
+    </div>
+  </section>
+);
 
 export default Section;

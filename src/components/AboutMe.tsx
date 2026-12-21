@@ -1,15 +1,23 @@
-import React from 'react';
-import Typography from '@mui/material/Typography';
 import Section from './Section';
 import { config } from '../config';
 
-const AboutMe: React.FC = () => (
-  <Section id="about" kicker="About" title="A bit about me">
-    {config.about.map((paragraph) => (
-      <Typography key={paragraph} variant="body1" color="text.secondary" sx={{ mb: 2.5, fontSize: '1.05rem', lineHeight: 1.75, maxWidth: 680 }}>
-        {paragraph}
-      </Typography>
-    ))}
+const AboutMe = () => (
+  <Section id="about" title="About">
+    <div className="about">
+      <div className="about-text">
+        {config.about.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+      </div>
+      <dl className="facts">
+        {config.facts.map((fact) => (
+          <div key={fact.label}>
+            <dt>{fact.label}</dt>
+            <dd>{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   </Section>
 );
 

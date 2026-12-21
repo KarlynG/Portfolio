@@ -1,14 +1,14 @@
-import React from 'react';
-import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
 import { config } from '../config';
 
-const Footer: React.FC = () => (
-  <Box component="footer" sx={{ py: 4, textAlign: 'center', borderTop: 1, borderColor: 'divider' }}>
-    <Typography variant="caption" color="text.secondary">
-      © {new Date().getFullYear()} {config.fullName}
-    </Typography>
-  </Box>
+const Footer = () => (
+  <footer className="footer">
+    <div className="col footer-row">
+      <span>
+        © {new Date().getFullYear()} {config.fullName}
+      </span>
+      <span>{config.location}</span>
+    </div>
+  </footer>
 );
 
 export default Footer;
