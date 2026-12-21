@@ -8,10 +8,24 @@ export interface Job {
   tech: string[];
 }
 
-export interface ProjectShot {
+export interface Shot {
   src: string;
+  // Real pixel size of the file, so the page can reserve the space before it loads.
+  width: number;
+  height: number;
+}
+
+export interface ProjectShot extends Shot {
   caption: string;
   device: 'desktop' | 'mobile';
+}
+
+// What a project card shows: a poster image, an optional short muted clip (mp4)
+// that plays on hover or focus, and an optional phone shot for the hero stack.
+export interface ProjectMedia {
+  poster: Shot;
+  clip?: string;
+  phone?: Shot;
 }
 
 export interface ProjectLink {
@@ -25,11 +39,11 @@ export interface Project {
   tags: string[];
   sourceLink?: string;
   demoLink?: string;
-  image?: string;
-  // Projects with a preview get the clickable card and the details window.
+  media: ProjectMedia;
   tagline?: string;
   draft?: boolean;
-  preview?: { desktop: string; mobile: string };
+  draftNote?: string;
+  // Projects with a gallery get the "Details" button and the details window.
   gallery?: ProjectShot[];
   highlights?: string[];
   architecture?: string;
@@ -41,7 +55,11 @@ export interface Project {
 export interface SkillGroup {
   label: string;
   items: string[];
+  // One line of proof. `project` must match a project title below.
+  proof?: { text: string; project: string };
 }
+
+export const projectSlug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 export const config = {
   name: 'Karlyn',
@@ -60,23 +78,46 @@ export const config = {
     title: 'Full stack developer for .NET, React and Azure',
     subtitle:
       "I build APIs, web apps and the cloud setup behind them. I've been doing it for 6 years, and I work remotely from Santo Domingo (UTC-4), so my hours overlap with US business hours.",
+    // Project titles shown in the stack next to the headline, front first.
+    stack: ['ShiftSwap', 'StatusPing'],
   },
 
   about: [
     'I started writing code as a hobby and it turned into my career. Most of what I do is full stack work: a .NET API, the database behind it and a React front end on top.',
-    'At Solvex I led the development team. We built REST APIs and single page apps for clients, plus chatbots and voicebots that ran on Azure. Now I work at Banreservas on the bank\u2019s internal applications, and a big part of that is moving older .NET Framework apps to current .NET.',
-    'I speak Spanish and English (C1).',
+    'At Solvex I led the team that built APIs, single page apps and Azure chatbots for clients. Now I work on the internal applications at Banreservas, and a big part of that is moving older .NET Framework apps to current .NET.',
+  ],
+  facts: [
+    { label: 'Based in', value: 'Santo Domingo, Dominican Republic' },
+    { label: 'Time zone', value: 'UTC-4, overlaps US business hours' },
+    { label: 'Languages', value: 'Spanish and English (C1)' },
   ],
 
   skills: [
-    { label: 'Backend', items: ['C#', '.NET 8', 'ASP.NET Core Web API', 'Node.js', 'Hangfire'] },
-    { label: 'Frontend', items: ['React', 'TypeScript', 'JavaScript', 'Next.js', 'Vue'] },
+    {
+      label: 'Backend',
+      items: ['C#', '.NET 8', 'ASP.NET Core Web API', 'Node.js', 'Hangfire'],
+      proof: { text: '.NET 10 API with EF Core and a background worker in', project: 'ShiftSwap' },
+    },
+    {
+      label: 'Frontend',
+      items: ['React', 'TypeScript', 'JavaScript', 'Next.js', 'Vue'],
+      proof: { text: 'React status page in', project: 'StatusPing' },
+    },
     {
       label: 'Cloud and DevOps',
       items: ['Azure App Service', 'Azure Functions', 'Blob Storage', 'Azure AI services', 'Azure DevOps pipelines', 'Docker', 'Git'],
+      proof: { text: 'Container Apps, Service Bus and Static Web Apps, all defined in Bicep, in', project: 'ShiftSwap' },
     },
-    { label: 'Data', items: ['SQL Server', 'PostgreSQL', 'MySQL', 'Firebase'] },
-    { label: 'Practices', items: ['Clean Architecture', 'DDD', 'xUnit', 'TDD', 'Scrum'] },
+    {
+      label: 'Data',
+      items: ['SQL Server', 'PostgreSQL', 'MySQL', 'Firebase'],
+      proof: { text: 'PostgreSQL and Redis behind the incident worker in', project: 'StatusPing' },
+    },
+    {
+      label: 'Practices',
+      items: ['Clean Architecture', 'DDD', 'xUnit', 'TDD', 'Scrum'],
+      proof: { text: 'Clean Architecture API with background jobs in', project: 'CoinTracker' },
+    },
   ] as SkillGroup[],
 
   workExperience: [
@@ -113,14 +154,22 @@ export const config = {
       description:
         'Managers plan the week in a web admin and staff trade shifts from their phones. Every change goes through a rules engine that checks roles, overlapping shifts, rest time and weekly hours, and says in plain words why a swap can\u2019t happen.',
       tags: ['.NET 10', 'Angular', 'Expo', 'Service Bus', 'Azure', 'Bicep'],
-      preview: { desktop: '/projects/shiftswap/desktop.jpg', mobile: '/projects/shiftswap/mobile.jpg' },
+      demoLink: 'https://orange-bay-00ed7d30f.5.azurestaticapps.net',
+      media: {
+        poster: { src: '/projects/shiftswap/poster.jpg', width: 1600, height: 1000 },
+        clip: '/projects/shiftswap/schedule.mp4',
+        phone: { src: '/projects/shiftswap/staff-week.jpg', width: 750, height: 1624 },
+      },
       gallery: [
-        { src: '/projects/shiftswap/landing.jpg', caption: 'Landing page for the demo', device: 'desktop' },
-        { src: '/projects/shiftswap/desktop.jpg', caption: 'Manager admin: planning the week by position', device: 'desktop' },
-        { src: '/projects/shiftswap/dashboard.jpg', caption: 'Manager dashboard with the guided tour', device: 'desktop' },
-        { src: '/projects/shiftswap/staff-pick.jpg', caption: 'Staff app: pick someone from the demo team', device: 'mobile' },
-        { src: '/projects/shiftswap/mobile.jpg', caption: 'Staff app: my week and the next shift', device: 'mobile' },
-        { src: '/projects/shiftswap/staff-grabs.jpg', caption: 'Staff app: shifts up for grabs', device: 'mobile' },
+        { src: '/projects/shiftswap/landing.jpg', width: 1920, height: 1200, caption: 'Landing page of the demo', device: 'desktop' },
+        { src: '/projects/shiftswap/poster.jpg', width: 1600, height: 1000, caption: 'Manager admin: the week by position, open shifts in amber', device: 'desktop' },
+        { src: '/projects/shiftswap/refusal.jpg', width: 1920, height: 1200, caption: 'A refused drop says which rules it breaks', device: 'desktop' },
+        { src: '/projects/shiftswap/today.jpg', width: 1920, height: 1200, caption: 'Today: swaps waiting, open shifts and hours against the limit', device: 'desktop' },
+        { src: '/projects/shiftswap/swaps.jpg', width: 1920, height: 1200, caption: 'Swaps: who has the shift now and who gets it', device: 'desktop' },
+        { src: '/projects/shiftswap/staff-week.jpg', width: 750, height: 1624, caption: 'Staff app: my week and the shift that is on now', device: 'mobile' },
+        { src: '/projects/shiftswap/staff-swipe.jpg', width: 750, height: 1624, caption: 'Staff app: swiping a shift to offer it to the team', device: 'mobile' },
+        { src: '/projects/shiftswap/staff-grabs.jpg', width: 750, height: 1624, caption: 'Staff app: shifts up for grabs', device: 'mobile' },
+        { src: '/projects/shiftswap/staff-refusal.jpg', width: 750, height: 1624, caption: 'Staff app: a rule says why Carla can\u2019t take a barista shift', device: 'mobile' },
       ],
       highlights: [
         'Rules engine for positions, overlapping shifts, minimum rest and weekly hour caps. Each rule explains itself in one sentence.',
@@ -153,14 +202,16 @@ export const config = {
       description:
         'It checks a list of sites on a schedule, opens an incident when one goes down, sends a signed webhook and shows it all on a status page that works on a phone. There\u2019s a demo service on the page that you can switch off to watch an incident get caught, alerted and closed.',
       tags: ['.NET 10', 'Kafka', 'Kubernetes', 'Terraform', 'API Management', 'React'],
-      preview: { desktop: '/projects/statusping/desktop.jpg', mobile: '/projects/statusping/mobile.jpg' },
+      media: {
+        poster: { src: '/projects/statusping/poster.jpg', width: 1600, height: 1000 },
+        clip: '/projects/statusping/incident.mp4',
+      },
       gallery: [
-        { src: '/projects/statusping/desktop.jpg', caption: 'Status page with the break-it demo', device: 'desktop' },
-        { src: '/projects/statusping/down.jpg', caption: 'While the demo service is down', device: 'desktop' },
-        { src: '/projects/statusping/pipeline.jpg', caption: 'Live view of the pipeline, with Kafka partition and offset', device: 'desktop' },
-        { src: '/projects/statusping/break-it.jpg', caption: 'Each step of an incident, timed from real events', device: 'desktop' },
-        { src: '/projects/statusping/tour.jpg', caption: 'Short guided tour on the first visit', device: 'desktop' },
-        { src: '/projects/statusping/mobile.jpg', caption: 'Phone layout', device: 'mobile' },
+        { src: '/projects/statusping/poster.jpg', width: 1600, height: 1000, caption: 'Status page: every service with 90 days of uptime', device: 'desktop' },
+        { src: '/projects/statusping/down.jpg', width: 1920, height: 1200, caption: 'While the demo service is down', device: 'desktop' },
+        { src: '/projects/statusping/timeline.jpg', width: 1920, height: 1200, caption: 'One incident step by step, timed from real events', device: 'desktop' },
+        { src: '/projects/statusping/pipeline.jpg', width: 1920, height: 1200, caption: 'Live pipeline: a failed check on its way through Kafka to the webhook', device: 'desktop' },
+        { src: '/projects/statusping/mobile.jpg', width: 750, height: 1624, caption: 'Phone layout', device: 'mobile' },
       ],
       highlights: [
         'Check results go through Kafka (Event Hubs in Azure), keyed by monitor so they arrive in order.',
@@ -180,7 +231,7 @@ export const config = {
         },
         { label: 'Testing', items: ['xUnit', 'Kubernetes end-to-end on kind', 'terraform test', 'Event Hubs emulator'] },
       ],
-      codeNote: 'There\u2019s no public demo or source code yet.',
+      codeNote: 'There\u2019s no public demo yet. Code on request.',
     },
     {
       title: 'CoinTracker',
@@ -188,7 +239,9 @@ export const config = {
         'Personal finance app for tracking spending and budgets. The API follows Clean Architecture, uses Firebase for sign-in, runs background jobs with Hangfire and is packaged with Docker.',
       tags: ['.NET 8', 'PostgreSQL', 'React', 'TypeScript', 'Firebase', 'Hangfire', 'Docker'],
       sourceLink: 'https://github.com/KarlynG/CoinTracker',
-      image: 'https://gabriel7729.github.io/my-portafolio/assets/images/projects/cointracker-dashboard.png',
+      media: {
+        poster: { src: '/projects/cointracker/dashboard.jpg', width: 1600, height: 764 },
+      },
     },
   ] as Project[],
 

@@ -1,26 +1,32 @@
-import React from 'react';
-import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
-import Chip from '@mui/material/Chip';
+import { ArrowUpRight } from 'lucide-react';
 import Section from './Section';
-import { config } from '../config';
+import { config, projectSlug } from '../config';
 
-const Skills: React.FC = () => (
-  <Section id="skills" kicker="Skills" title="What I work with" alt>
-    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 4 }}>
+const Skills = () => (
+  <Section id="skills" title="Skills" lead="What I work with, and where you can see it in use.">
+    <dl className="skills">
       {config.skills.map((group) => (
-        <Box key={group.label}>
-          <Typography variant="subtitle2" component="h3" sx={{ fontWeight: 700, mb: 1.5 }}>
-            {group.label}
-          </Typography>
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-            {group.items.map((item) => (
-              <Chip key={item} label={item} size="small" />
-            ))}
-          </Box>
-        </Box>
+        <div className="skill" key={group.label}>
+          <dt>{group.label}</dt>
+          <dd>
+            <ul className="mono-list">
+              {group.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            {group.proof && (
+              <p className="skill-proof">
+                {group.proof.text}{' '}
+                <a className="link" href={`#project-${projectSlug(group.proof.project)}`}>
+                  {group.proof.project}
+                  <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" />
+                </a>
+              </p>
+            )}
+          </dd>
+        </div>
       ))}
-    </Box>
+    </dl>
   </Section>
 );
 

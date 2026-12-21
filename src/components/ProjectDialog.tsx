@@ -1,260 +1,231 @@
-import React, { useEffect, useState } from 'react';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import ButtonBase from '@mui/material/ButtonBase';
-import Chip from '@mui/material/Chip';
-import Dialog from '@mui/material/Dialog';
-import DialogContent from '@mui/material/DialogContent';
-import IconButton from '@mui/material/IconButton';
-import Typography from '@mui/material/Typography';
-import useMediaQuery from '@mui/material/useMediaQuery';
-import { useTheme } from '@mui/material/styles';
-import CloseIcon from '@mui/icons-material/Close';
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
-import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import LaunchIcon from '@mui/icons-material/Launch';
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import type { Project } from '../config';
+import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Info, X } from 'lucide-react';
+import { DraftBadge } from './ProjectPreviewCard';
+import { layoutSpring } from '../motion';
+import { projectSlug, type Project } from '../config';
 
 interface Props {
-  project: Project | null;
-  open: boolean;
+  project: Project;
   onClose: () => void;
 }
 
-const ProjectDialog: React.FC<Props> = ({ project, open, onClose }) => {
-  const theme = useTheme();
-  const fullScreen = useMediaQuery(theme.breakpoints.down('sm'));
+// Text fades in once the window is most of the way open, and leaves before it shrinks back.
+const fade = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1, transition: { duration: 0.2, delay: 0.12 } },
+  exit: { opacity: 0, transition: { duration: 0.08 } },
+};
+
+const focusable = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+const ProjectDialog = ({ project, onClose }: Props) => {
+  const slug = projectSlug(project.title);
+  const panel = useRef<HTMLDivElement>(null);
+  const closeBtn = useRef<HTMLButtonElement>(null);
   const [index, setIndex] = useState(0);
 
-  useEffect(() => {
-    setIndex(0);
-  }, [project]);
-
-  const shots = project?.gallery ?? [];
+  const shots = project.gallery ?? [];
   const shot = shots[index];
   const step = (delta: number) => setIndex((i) => (i + delta + shots.length) % shots.length);
 
-  return (
-    <Dialog
-      open={open && Boolean(project)}
-      onClose={onClose}
-      fullScreen={fullScreen}
-      maxWidth="lg"
-      fullWidth
-      aria-labelledby="project-dialog-title"
-      onKeyDown={(e) => {
-        if (shots.length < 2) return;
-        if (e.key === 'ArrowRight') step(1);
-        if (e.key === 'ArrowLeft') step(-1);
-      }}
-      slotProps={{ paper: { sx: { bgcolor: 'background.paper', backgroundImage: 'none' } } }}
-    >
-      {project && (
-        <>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: { xs: 2, sm: 3 }, pt: 2, pb: 1 }}>
-            <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-                <Typography id="project-dialog-title" variant="h5" component="h2" sx={{ fontWeight: 700 }}>
-                  {project.title}
-                </Typography>
-                {project.draft && <Chip label="Draft" size="small" color="warning" variant="outlined" />}
-              </Box>
-              {project.tagline && (
-                <Typography variant="body2" color="text.secondary">
-                  {project.tagline}
-                </Typography>
-              )}
-            </Box>
-            <IconButton onClick={onClose} aria-label="Close">
-              <CloseIcon />
-            </IconButton>
-          </Box>
+  // Lock the page behind the window and keep the layout from jumping when the scrollbar goes.
+  useEffect(() => {
+    const { body, documentElement: root } = document;
+    const gap = window.innerWidth - root.clientWidth;
+    const before = { overflow: body.style.overflow, padding: body.style.paddingRight };
+    body.style.overflow = 'hidden';
+    if (gap > 0) body.style.paddingRight = `${gap}px`;
+    closeBtn.current?.focus({ preventScroll: true });
+    return () => {
+      body.style.overflow = before.overflow;
+      body.style.paddingRight = before.padding;
+    };
+  }, []);
 
-          <DialogContent sx={{ px: { xs: 2, sm: 3 }, pb: 4 }}>
-            {project.draft && (
-              <Box
-                sx={{
-                  display: 'flex',
-                  gap: 1,
-                  alignItems: 'flex-start',
-                  p: 1.5,
-                  mb: 2,
-                  borderRadius: 2,
-                  border: 1,
-                  borderColor: 'warning.dark',
-                  bgcolor: 'rgba(255, 167, 38, 0.06)',
-                }}
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      onClose();
+      return;
+    }
+    if (shots.length > 1 && e.key === 'ArrowRight') step(1);
+    if (shots.length > 1 && e.key === 'ArrowLeft') step(-1);
+    if (e.key !== 'Tab' || !panel.current) return;
+    const items = Array.from(panel.current.querySelectorAll<HTMLElement>(focusable));
+    if (items.length === 0) return;
+    const first = items[0];
+    const lastItem = items[items.length - 1];
+    const current = document.activeElement;
+    if (e.shiftKey && (current === first || !panel.current.contains(current))) {
+      e.preventDefault();
+      lastItem.focus();
+    } else if (!e.shiftKey && (current === lastItem || !panel.current.contains(current))) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+
+  return createPortal(
+    <div className="dialog-root" onKeyDown={onKeyDown}>
+      <motion.div
+        className="dialog-backdrop"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.2, ease: 'easeOut' }}
+        onClick={onClose}
+      />
+      <motion.div
+        ref={panel}
+        className="dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="project-dialog-title"
+        layoutId={`project-${slug}`}
+        transition={layoutSpring}
+        style={{ borderRadius: 12 }}
+      >
+        <div className="dialog-scroll">
+          <motion.div className="dialog-head" {...fade}>
+            <div>
+              <div className="card-title">
+                <h2 id="project-dialog-title">{project.title}</h2>
+                {project.draft && <DraftBadge />}
+              </div>
+              {project.tagline && <p className="card-tagline">{project.tagline}</p>}
+            </div>
+            <button ref={closeBtn} type="button" className="icon-btn" onClick={onClose} aria-label="Close">
+              <X size={20} strokeWidth={1.5} aria-hidden="true" />
+            </button>
+          </motion.div>
+
+          {shot && (
+            <div className="gallery">
+              <motion.div className={`gallery-stage${shot.device === 'mobile' ? ' is-tall' : ''}`} layoutId={`media-${slug}`} transition={layoutSpring} style={{ borderRadius: 8 }}>
+                <AnimatePresence initial={false}>
+                  <motion.img
+                    key={shot.src}
+                    src={shot.src}
+                    width={shot.width}
+                    height={shot.height}
+                    alt={shot.caption}
+                    className={shot.device === 'mobile' ? 'is-mobile' : undefined}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.2, ease: 'easeOut' }}
+                  />
+                </AnimatePresence>
+              </motion.div>
+              <motion.div
+                className="dialog-fade"
+                {...fade}
               >
-                <InfoOutlinedIcon fontSize="small" color="warning" sx={{ mt: '2px' }} />
-                <Typography variant="body2" color="text.secondary">
-                  These screenshots are from an early version. The design is being reworked, so they'll change soon.
-                </Typography>
-              </Box>
-            )}
-
-            {shot && (
-              <Box>
-                <Box
-                  sx={{
-                    position: 'relative',
-                    height: { xs: 360, sm: 440, md: 520 },
-                    borderRadius: 2,
-                    overflow: 'hidden',
-                    bgcolor: '#0b0e12',
-                    border: 1,
-                    borderColor: 'divider',
-                  }}
-                >
-                  <AnimatePresence mode="wait">
-                    <motion.img
-                      key={shot.src}
-                      src={shot.src}
-                      alt={shot.caption}
-                      initial={{ opacity: 0, scale: 0.98 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.98 }}
-                      transition={{ duration: 0.25 }}
-                      style={{
-                        position: 'absolute',
-                        inset: 0,
-                        margin: 'auto',
-                        maxWidth: shot.device === 'mobile' ? '60%' : '100%',
-                        maxHeight: '100%',
-                        objectFit: 'contain',
-                        borderRadius: shot.device === 'mobile' ? 20 : 0,
-                      }}
-                    />
-                  </AnimatePresence>
+                <div className="gallery-bar">
                   {shots.length > 1 && (
-                    <>
-                      <IconButton
-                        onClick={() => step(-1)}
-                        aria-label="Previous screenshot"
-                        sx={{ position: 'absolute', left: 8, top: '50%', transform: 'translateY(-50%)', bgcolor: 'rgba(0,0,0,0.5)', '&:hover': { bgcolor: 'rgba(0,0,0,0.7)' } }}
-                      >
-                        <ChevronLeftIcon />
-                      </IconButton>
-                      <IconButton
-                        onClick={() => step(1)}
-                        aria-label="Next screenshot"
-                        sx={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', bgcolor: 'rgba(0,0,0,0.5)', '&:hover': { bgcolor: 'rgba(0,0,0,0.7)' } }}
-                      >
-                        <ChevronRightIcon />
-                      </IconButton>
-                    </>
+                    <div className="gallery-pager">
+                      <button type="button" className="icon-btn" onClick={() => step(-1)} aria-label="Previous screenshot">
+                        <ChevronLeft size={20} strokeWidth={1.5} aria-hidden="true" />
+                      </button>
+                      <span className="mono">
+                        {index + 1}/{shots.length}
+                      </span>
+                      <button type="button" className="icon-btn" onClick={() => step(1)} aria-label="Next screenshot">
+                        <ChevronRight size={20} strokeWidth={1.5} aria-hidden="true" />
+                      </button>
+                    </div>
                   )}
-                </Box>
-                <Typography variant="body2" color="text.secondary" sx={{ mt: 1, textAlign: 'center' }}>
-                  {shot.caption}
-                </Typography>
+                  <p aria-live="polite">{shot.caption}</p>
+                </div>
+                {shots.length > 1 && (
+                  <div className="gallery-thumbs">
+                    {shots.map((s, i) => (
+                      <button
+                        key={s.src + i}
+                        type="button"
+                        className={s.device === 'mobile' ? 'is-mobile' : undefined}
+                        onClick={() => setIndex(i)}
+                        aria-label={`Show screenshot: ${s.caption}`}
+                        aria-current={i === index ? 'true' : undefined}
+                      >
+                        <img src={s.src} alt="" width={s.width} height={s.height} loading="lazy" decoding="async" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </motion.div>
+            </div>
+          )}
 
-                <Box sx={{ display: 'flex', gap: 1, mt: 1.5, overflowX: 'auto', pb: 1, justifyContent: { md: 'center' } }}>
-                  {shots.map((s, i) => (
-                    <ButtonBase
-                      key={s.src + i}
-                      onClick={() => setIndex(i)}
-                      aria-label={`Show screenshot: ${s.caption}`}
-                      sx={{
-                        flex: '0 0 auto',
-                        width: s.device === 'mobile' ? 40 : 96,
-                        height: 62,
-                        borderRadius: 1,
-                        overflow: 'hidden',
-                        border: 2,
-                        borderColor: i === index ? 'primary.main' : 'transparent',
-                        opacity: i === index ? 1 : 0.6,
-                        transition: 'opacity 0.2s, border-color 0.2s',
-                        '&:hover': { opacity: 1 },
-                      }}
-                    >
-                      <Box component="img" src={s.src} alt="" sx={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }} />
-                    </ButtonBase>
-                  ))}
-                </Box>
-              </Box>
+          <motion.div
+            className="dialog-fade"
+            {...fade}
+          >
+            {project.draft && project.draftNote && (
+              <p className="note">
+                <Info size={16} strokeWidth={1.5} aria-hidden="true" />
+                {project.draftNote}
+              </p>
             )}
 
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '3fr 2fr' }, gap: { xs: 3, md: 5 }, mt: 3 }}>
-              <Box>
-                <Typography variant="body1" sx={{ mb: 3, lineHeight: 1.7 }}>
-                  {project.description}
-                </Typography>
+            <div className="dialog-cols">
+              <div>
+                <p className="dialog-desc">{project.description}</p>
 
                 {project.highlights && (
                   <>
-                    <Typography variant="overline" color="primary" sx={{ letterSpacing: '0.12em' }}>
-                      What it does
-                    </Typography>
-                    <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0, mb: 3 }}>
+                    <h3>What it does</h3>
+                    <ul className="checks">
                       {project.highlights.map((h) => (
-                        <Box component="li" key={h} sx={{ display: 'flex', gap: 1.25, mb: 1.25 }}>
-                          <CheckCircleOutlineIcon fontSize="small" color="primary" sx={{ mt: '2px' }} />
-                          <Typography variant="body2" color="text.secondary">
-                            {h}
-                          </Typography>
-                        </Box>
+                        <li key={h}>
+                          <Check size={16} strokeWidth={1.5} aria-hidden="true" />
+                          {h}
+                        </li>
                       ))}
-                    </Box>
+                    </ul>
                   </>
                 )}
 
                 {project.architecture && (
                   <>
-                    <Typography variant="overline" color="primary" sx={{ letterSpacing: '0.12em' }}>
-                      How it's built
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.7 }}>
-                      {project.architecture}
-                    </Typography>
+                    <h3>How it's built</h3>
+                    <p className="dialog-text">{project.architecture}</p>
                   </>
                 )}
-              </Box>
+              </div>
 
-              <Box>
+              <div>
                 {project.specs?.map((group) => (
-                  <Box key={group.label} sx={{ mb: 2.5 }}>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>
-                      {group.label}
-                    </Typography>
-                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
+                  <div className="spec" key={group.label}>
+                    <h3>{group.label}</h3>
+                    <ul className="mono-list">
                       {group.items.map((item) => (
-                        <Chip key={item} label={item} size="small" />
+                        <li key={item}>{item}</li>
                       ))}
-                    </Box>
-                  </Box>
+                    </ul>
+                  </div>
                 ))}
 
                 {project.liveLinks && project.liveLinks.length > 0 && (
-                  <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 1 }}>
+                  <div className="dialog-links">
                     {project.liveLinks.map((link) => (
-                      <Button
-                        key={link.href}
-                        variant="outlined"
-                        size="small"
-                        startIcon={<LaunchIcon />}
-                        href={link.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
+                      <a key={link.href} className="btn btn-small" href={link.href} target="_blank" rel="noopener noreferrer">
                         {link.label}
-                      </Button>
+                        <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" />
+                      </a>
                     ))}
-                  </Box>
+                  </div>
                 )}
-                {project.codeNote && (
-                  <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1.5 }}>
-                    {project.codeNote}
-                  </Typography>
-                )}
-              </Box>
-            </Box>
-          </DialogContent>
-        </>
-      )}
-    </Dialog>
+                {project.codeNote && <p className="card-note">{project.codeNote}</p>}
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </motion.div>
+    </div>,
+    document.body,
   );
 };
 

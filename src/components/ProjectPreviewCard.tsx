@@ -1,135 +1,150 @@
-import React from 'react';
-import Box from '@mui/material/Box';
-import Card from '@mui/material/Card';
-import CardActionArea from '@mui/material/CardActionArea';
-import Chip from '@mui/material/Chip';
-import Typography from '@mui/material/Typography';
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
-import EditNoteIcon from '@mui/icons-material/EditNote';
-import { motion } from 'framer-motion';
-import type { Project } from '../config';
+import { useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowUpRight, Maximize2, PencilLine } from 'lucide-react';
+import { GitHubMark } from './icons';
+import { layoutSpring } from '../motion';
+import { projectSlug, type Project } from '../config';
 
 interface Props {
   project: Project;
-  onOpen: () => void;
+  wide?: boolean;
+  // True while this project's window is open or closing, so the card text does not show through it.
+  open?: boolean;
+  onOpen: (trigger: HTMLElement) => void;
 }
 
-const MotionBox = motion.create(Box);
+export const DraftBadge = () => (
+  <span className="badge">
+    <PencilLine size={12} strokeWidth={1.5} aria-hidden="true" />
+    Draft
+  </span>
+);
 
-const ProjectPreviewCard: React.FC<Props> = ({ project, onOpen }) => {
-  if (!project.preview) return null;
+const ProjectPreviewCard = ({ project, wide, open, onOpen }: Props) => {
+  const slug = projectSlug(project.title);
+  const video = useRef<HTMLVideoElement>(null);
+  const details = useRef<HTMLButtonElement>(null);
+  const reduced = useReducedMotion();
+  const [playing, setPlaying] = useState(false);
+  const { poster, clip } = project.media;
+  const hasDetails = Boolean(project.gallery?.length);
+
+  const play = () => {
+    // The clip is for a mouse or keyboard. Touch screens and reduced motion keep the poster.
+    if (!clip || reduced || !video.current || !window.matchMedia('(hover: hover)').matches) return;
+    video.current.play().then(() => setPlaying(true), () => undefined);
+  };
+  const stop = () => {
+    if (!video.current) return;
+    video.current.pause();
+    video.current.currentTime = 0;
+    setPlaying(false);
+  };
+
+  const media = (
+    <>
+      <img
+        src={poster.src}
+        width={poster.width}
+        height={poster.height}
+        alt={`Screenshot of ${project.title}`}
+        loading="lazy"
+        decoding="async"
+      />
+      {clip && (
+        <video
+          ref={video}
+          className={playing ? 'is-playing' : undefined}
+          src={clip}
+          poster={poster.src}
+          muted
+          loop
+          playsInline
+          preload="none"
+          aria-hidden="true"
+          tabIndex={-1}
+        />
+      )}
+    </>
+  );
 
   return (
-    <motion.div whileHover={{ y: -6 }} transition={{ type: 'spring', stiffness: 300, damping: 24 }} style={{ height: '100%' }}>
-      <Card
-        variant="outlined"
-        sx={{
-          height: '100%',
-          bgcolor: 'background.default',
-          transition: 'border-color 0.25s ease, box-shadow 0.25s ease',
-          '&:hover': { borderColor: 'primary.main', boxShadow: '0 18px 40px -18px rgba(90, 169, 248, 0.45)' },
-        }}
-      >
-        <CardActionArea
-          onClick={onOpen}
-          aria-label={`Open details for ${project.title}`}
-          sx={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}
-        >
-          <Box
-            sx={{
-              position: 'relative',
-              aspectRatio: '16 / 10',
-              overflow: 'hidden',
-              background: 'radial-gradient(120% 90% at 20% 0%, rgba(90,169,248,0.22) 0%, rgba(15,18,22,0) 60%), #0b0e12',
-            }}
+    <motion.article
+      id={`project-${slug}`}
+      className={`card${wide ? ' card-wide' : ''}${open ? ' is-open' : ''}`}
+      layoutId={`project-${slug}`}
+      transition={layoutSpring}
+      style={{ borderRadius: 12 }}
+      onPointerEnter={play}
+      onPointerLeave={stop}
+      onFocus={play}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) stop();
+      }}
+    >
+      <motion.div className="card-media" layoutId={`media-${slug}`} transition={layoutSpring} style={{ borderRadius: 8 }}>
+        {hasDetails ? (
+          // The "Details" button below is the keyboard path, so this one stays out of the tab order.
+          <button
+            type="button"
+            className="card-media-btn"
+            tabIndex={-1}
+            aria-hidden="true"
+            onClick={() => onOpen(details.current!)}
           >
-            <MotionBox
-              whileHover={{ scale: 1.02 }}
-              sx={{
-                position: 'absolute',
-                left: '6%',
-                top: '9%',
-                width: '76%',
-                borderRadius: 1.5,
-                overflow: 'hidden',
-                border: '1px solid rgba(255,255,255,0.12)',
-                boxShadow: '0 20px 40px rgba(0,0,0,0.5)',
-                bgcolor: '#11151a',
-              }}
-            >
-              <Box sx={{ display: 'flex', gap: 0.6, px: 1, py: 0.75, bgcolor: 'rgba(255,255,255,0.04)' }}>
-                {[0, 1, 2].map((i) => (
-                  <Box key={i} sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: 'rgba(255,255,255,0.2)' }} />
-                ))}
-              </Box>
-              <Box
-                component="img"
-                src={project.preview.desktop}
-                alt={`${project.title} on a desktop screen`}
-                loading="lazy"
-                sx={{ display: 'block', width: '100%', aspectRatio: '16 / 10', objectFit: 'cover', objectPosition: 'top' }}
-              />
-            </MotionBox>
-            <Box
-              sx={{
-                position: 'absolute',
-                right: '5%',
-                bottom: '-14%',
-                width: '24%',
-                borderRadius: 3,
-                overflow: 'hidden',
-                border: '3px solid #2a3038',
-                boxShadow: '0 20px 40px rgba(0,0,0,0.6)',
-                bgcolor: '#0b0e12',
-              }}
-            >
-              <Box
-                component="img"
-                src={project.preview.mobile}
-                alt={`${project.title} on a phone`}
-                loading="lazy"
-                sx={{ display: 'block', width: '100%', aspectRatio: '9 / 17.5', objectFit: 'cover', objectPosition: 'top' }}
-              />
-            </Box>
-          </Box>
+            {media}
+            <span className="card-media-hint">
+              <Maximize2 size={14} strokeWidth={1.5} />
+              Details
+            </span>
+          </button>
+        ) : (
+          media
+        )}
+      </motion.div>
 
-          <Box sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 1.5, flexGrow: 1 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-              <Typography variant="h6" component="h3" sx={{ fontWeight: 700 }}>
-                {project.title}
-              </Typography>
-              {project.draft && (
-                <Chip
-                  icon={<EditNoteIcon />}
-                  label="Draft"
-                  size="small"
-                  color="warning"
-                  variant="outlined"
-                  sx={{ height: 22, '& .MuiChip-label': { px: 0.75 } }}
-                />
-              )}
-            </Box>
-            {project.tagline && (
-              <Typography variant="subtitle2" color="primary">
-                {project.tagline}
-              </Typography>
-            )}
-            <Typography variant="body2" color="text.secondary">
-              {project.description}
-            </Typography>
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mt: 0.5 }}>
-              {project.tags.map((tag) => (
-                <Chip key={tag} label={tag} size="small" variant="outlined" />
-              ))}
-            </Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 'auto', pt: 1, color: 'primary.main' }}>
-              <Typography variant="button">Screenshots and details</Typography>
-              <ArrowForwardIcon fontSize="small" />
-            </Box>
-          </Box>
-        </CardActionArea>
-      </Card>
-    </motion.div>
+      <div className="card-body">
+        <div className="card-title">
+          <h3>{project.title}</h3>
+          {project.draft && <DraftBadge />}
+        </div>
+        {project.tagline && <p className="card-tagline">{project.tagline}</p>}
+        {!hasDetails && <p className="card-desc">{project.description}</p>}
+        <ul className="mono-list" aria-label="Stack">
+          {project.tags.map((tag) => (
+            <li key={tag}>{tag}</li>
+          ))}
+        </ul>
+
+        <div className="card-actions">
+          {project.demoLink && (
+            <a className="link" href={project.demoLink} target="_blank" rel="noopener noreferrer">
+              Open live demo
+              <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" />
+            </a>
+          )}
+          {project.sourceLink && (
+            <a className="link" href={project.sourceLink} target="_blank" rel="noopener noreferrer">
+              <GitHubMark size={16} />
+              Source code
+            </a>
+          )}
+          {!project.demoLink && !project.sourceLink && project.codeNote && <span className="card-note">{project.codeNote}</span>}
+          {hasDetails && (
+            <button
+              ref={details}
+              type="button"
+              className="btn btn-small"
+              aria-haspopup="dialog"
+              aria-label={`Details about ${project.title}`}
+              onClick={(e) => onOpen(e.currentTarget)}
+            >
+              Details
+            </button>
+          )}
+        </div>
+      </div>
+    </motion.article>
   );
 };
 
