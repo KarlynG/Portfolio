@@ -150,7 +150,6 @@ export const config = {
     {
       title: 'ShiftSwap',
       tagline: 'Shift scheduling and swaps for small teams',
-      draft: true,
       description:
         'Managers plan the week in a web admin and staff trade shifts from their phones. Every change goes through a rules engine that checks roles, overlapping shifts, rest time and weekly hours, and says in plain words why a swap can\u2019t happen.',
       tags: ['.NET 10', 'Angular', 'Expo', 'Service Bus', 'Azure', 'Bicep'],
