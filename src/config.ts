@@ -202,7 +202,7 @@ export const config = {
       tags: ['.NET 10', 'Kafka', 'Kubernetes', 'Terraform', 'API Management', 'React'],
       demoLink: 'https://statusping8194e.eastus2.cloudapp.azure.com/demo',
       media: {
-        poster: { src: '/projects/statusping/poster.jpg', width: 1450, height: 790 },
+        poster: { src: '/projects/statusping/card.jpg', width: 1450, height: 906 },
       },
       gallery: [
         { src: '/projects/statusping/poster.jpg', width: 1450, height: 790, caption: 'Monitors: every service with 90 days of uptime and response times', device: 'desktop' },
