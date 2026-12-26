@@ -197,10 +197,10 @@ export const config = {
     {
       title: 'StatusPing',
       tagline: 'Uptime monitor with a public status page',
-      draft: true,
       description:
         'It checks a list of sites on a schedule, opens an incident when one goes down, sends a signed webhook and shows it all on a status page that works on a phone. There\u2019s a demo service on the page that you can switch off to watch an incident get caught, alerted and closed.',
       tags: ['.NET 10', 'Kafka', 'Kubernetes', 'Terraform', 'API Management', 'React'],
+      demoLink: 'https://delightful-sand-0c7ad2e0f.8.azurestaticapps.net',
       media: {
         poster: { src: '/projects/statusping/poster.jpg', width: 1600, height: 1000 },
         clip: '/projects/statusping/incident.mp4',
@@ -220,7 +220,7 @@ export const config = {
         'Public API published through API Management, with v1 and v2 routes and a rate limit.',
       ],
       architecture:
-        'A checker publishes results to Kafka, an incident worker decides when a site is down and writes to Postgres and Redis, and the API serves the status page through API Management. The Helm chart and the Terraform for AKS are tested in CI on a kind cluster and with terraform test, and it hasn\u2019t run on a real AKS cluster yet.',
+        'A checker publishes results to Kafka, an incident worker decides when a site is down and writes to Postgres and Redis, and the API serves the status page through API Management. It runs on AKS in Azure, and the Helm chart and the Terraform are also tested in CI on a kind cluster and with terraform test.',
       specs: [
         { label: 'Backend', items: ['.NET 10', 'ASP.NET Core', 'Confluent.Kafka', 'PostgreSQL', 'Redis'] },
         { label: 'Frontend', items: ['React status page'] },
@@ -230,7 +230,8 @@ export const config = {
         },
         { label: 'Testing', items: ['xUnit', 'Kubernetes end-to-end on kind', 'terraform test', 'Event Hubs emulator'] },
       ],
-      codeNote: 'There\u2019s no public demo yet. Code on request.',
+      liveLinks: [{ label: 'Open StatusPing', href: 'https://delightful-sand-0c7ad2e0f.8.azurestaticapps.net' }],
+      codeNote: 'The source code is private for now. Code on request.',
     },
     {
       title: 'Convite',
