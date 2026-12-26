@@ -233,6 +233,82 @@ export const config = {
       codeNote: 'There\u2019s no public demo yet. Code on request.',
     },
     {
+      title: 'Convite',
+      tagline: 'Event invites where every yes is a party animal',
+      description:
+        'A host makes an invite in about a minute and shares the link. Guests answer without an account, and each yes walks into the party room as an animal that everyone sees.',
+      tags: ['Next.js 16', 'React 19', 'TypeScript', 'Supabase', 'PostgreSQL', 'Tailwind CSS'],
+      demoLink: 'https://convite-chi-three.vercel.app',
+      media: {
+        poster: { src: '/projects/convite/poster.jpg', width: 1920, height: 1200 },
+        clip: '/projects/convite/party.mp4',
+      },
+      gallery: [
+        { src: '/projects/convite/poster.jpg', width: 1920, height: 1200, caption: 'Landing page, with an invite you can answer', device: 'desktop' },
+        { src: '/projects/convite/host.jpg', width: 1920, height: 1200, caption: 'Host\u2019s page: a new yes walks in and joins the list', device: 'desktop' },
+        { src: '/projects/convite/new.jpg', width: 1920, height: 1200, caption: 'Making an invite: colors and a dress code for the animals', device: 'desktop' },
+        { src: '/projects/convite/invite.jpg', width: 1920, height: 1200, caption: 'What a guest opens from the link', device: 'desktop' },
+        { src: '/projects/convite/phone-invite.jpg', width: 750, height: 1624, caption: 'The invite on a phone', device: 'mobile' },
+        { src: '/projects/convite/phone-host.jpg', width: 750, height: 1624, caption: 'The host\u2019s page on a phone', device: 'mobile' },
+      ],
+      highlights: [
+        'Guests answer from the link with a name, plus-ones and a short note. No account needed.',
+        'The host\u2019s page updates live as answers arrive, through Supabase Realtime.',
+        'Six color themes and three dress codes, and the animals dress to match.',
+        'The room is drawn on the server, so it\u2019s there before any JavaScript. People who ask for less motion get a still one.',
+        'Each invite has its own share image, and only the ones a host makes public show up in search.',
+      ],
+      architecture:
+        'Public pages are prerendered, and an invite is a static shell with the guest\u2019s own answer streamed in. Its cached data refreshes when the host edits it or a guest answers. Row-level security keeps hosts to their own events, and guests go through a few database functions that check and limit what they send. CI runs everything against a real Supabase and measures speed, accessibility and SEO on a slow phone.',
+      specs: [
+        { label: 'Frontend', items: ['Next.js 16 (App Router)', 'React 19', 'TypeScript', 'Tailwind CSS', 'Motion'] },
+        { label: 'Backend', items: ['Supabase', 'PostgreSQL', 'Row-level security', 'Realtime', 'Zod'] },
+        { label: 'Cloud', items: ['Vercel', 'GitHub Actions'] },
+        { label: 'Testing', items: ['Vitest', 'Playwright', 'axe', 'Lighthouse'] },
+      ],
+      liveLinks: [
+        { label: 'Open Convite', href: 'https://convite-chi-three.vercel.app' },
+        { label: 'Host\u2019s side', href: 'https://convite-chi-three.vercel.app/host-side' },
+      ],
+      codeNote: 'The source code is private for now.',
+    },
+    {
+      title: 'Neve: Cheat Day Tracker',
+      tagline: 'A phone app that tells you if today can be a cheat day',
+      description:
+        'You tap once a day, good or bad. Six good days earn a cheat day and a bad day spends one, so the app can answer with a plain Yes or No. Neve, a pink fridge, keeps the count in magnets and reacts to every tap.',
+      tags: ['Expo', 'React Native', 'TypeScript', 'SQLite', 'Reanimated'],
+      media: {
+        poster: { src: '/projects/neve/poster.jpg', width: 1920, height: 1200 },
+        clip: '/projects/neve/good-day.mp4',
+      },
+      gallery: [
+        { src: '/projects/neve/poster.jpg', width: 1920, height: 1200, caption: 'No, Yes and below zero: Neve\u2019s three moods', device: 'desktop' },
+        { src: '/projects/neve/yes.jpg', width: 750, height: 1674, caption: 'Yes: a cheat day is saved, and the fridge is open', device: 'mobile' },
+        { src: '/projects/neve/no.jpg', width: 750, height: 1674, caption: 'No: four of six magnets, two good days to go', device: 'mobile' },
+        { src: '/projects/neve/unlocked.jpg', width: 750, height: 1674, caption: 'The sixth good day earns a cheat day for tomorrow', device: 'mobile' },
+        { src: '/projects/neve/below-zero.jpg', width: 750, height: 1674, caption: 'Below zero: bad days you hadn\u2019t earned leave Neve snowed in', device: 'mobile' },
+        { src: '/projects/neve/progress.jpg', width: 750, height: 1674, caption: 'Progress: 100 days of cheat days earned and used', device: 'mobile' },
+        { src: '/projects/neve/calendar.jpg', width: 750, height: 1674, caption: 'Calendar: every day, and the ones you can still change', device: 'mobile' },
+      ],
+      highlights: [
+        'One screen with the answer, the number of cheat days saved and six magnets for the days toward the next one.',
+        'Forgotten days fill themselves in at 3 AM, and each of those can be changed once.',
+        'A practice round teaches the whole rule on the real Home screen, with nothing saved.',
+        'Drag Neve side to side to shake the magnets off and start from zero.',
+        'Works offline with no account. The data stays on the phone.',
+        'English and Spanish, following the phone\u2019s language.',
+      ],
+      architecture:
+        'The rule is pure TypeScript with no React Native in it, counts in whole sixths instead of decimals and has tests for every case in the plan. Days are saved in SQLite on the phone, and the 9 PM reminder is a local notification. Neve is drawn in SVG and animated with Reanimated.',
+      specs: [
+        { label: 'App', items: ['Expo 58', 'React Native', 'TypeScript', 'Expo Router', 'Reanimated', 'react-native-svg'] },
+        { label: 'On the phone', items: ['SQLite', 'Local notifications', 'i18next'] },
+        { label: 'Testing', items: ['Jest', '184 tests'] },
+      ],
+      codeNote: 'Android first, not in the store yet.',
+    },
+    {
       title: 'CoinTracker',
       description:
         'Personal finance app for tracking spending and budgets. The API follows Clean Architecture, uses Firebase for sign-in, runs background jobs with Hangfire and is packaged with Docker.',

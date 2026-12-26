@@ -25,7 +25,7 @@ const Projects = () => {
   const oddCount = config.projects.length % 2 === 1;
 
   return (
-    <Section id="projects" title="Projects" lead="Two products I designed and built myself, and an earlier app.">
+    <Section id="projects" title="Projects" lead="Four products I designed and built myself, and an earlier app.">
       <div className="cards">
         {config.projects.map((project, i) => (
           <ProjectPreviewCard
