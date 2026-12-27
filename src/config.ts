@@ -101,7 +101,7 @@ export const config = {
     {
       label: 'Frontend',
       items: ['React', 'TypeScript', 'JavaScript', 'Next.js', 'Vue'],
-      proof: { text: 'React status page in', project: 'StatusPing' },
+      proof: { text: 'React dashboard and status page in', project: 'StatusPing' },
     },
     {
       label: 'Cloud and DevOps',
@@ -198,19 +198,19 @@ export const config = {
       title: 'StatusPing',
       tagline: 'Uptime monitor with a public status page',
       description:
-        'It checks a list of sites on a schedule, opens an incident when one goes down, sends a signed webhook and shows it all on a status page that works on a phone. There\u2019s a demo service on the page that you can switch off to watch an incident get caught, alerted and closed.',
+        'An uptime monitor you can sign up for. It checks your sites on a schedule, opens an incident when one goes down, sends a signed webhook and keeps a public status page up to date. The demo dashboard shows it watching real services, no account needed.',
       tags: ['.NET 10', 'Kafka', 'Kubernetes', 'Terraform', 'API Management', 'React'],
-      demoLink: 'https://delightful-sand-0c7ad2e0f.8.azurestaticapps.net',
+      demoLink: 'https://statusping8194e.eastus2.cloudapp.azure.com/demo',
       media: {
-        poster: { src: '/projects/statusping/poster.jpg', width: 1600, height: 1000 },
-        clip: '/projects/statusping/incident.mp4',
+        poster: { src: '/projects/statusping/card.jpg', width: 1450, height: 906 },
       },
       gallery: [
-        { src: '/projects/statusping/poster.jpg', width: 1600, height: 1000, caption: 'Status page: every service with 90 days of uptime', device: 'desktop' },
-        { src: '/projects/statusping/down.jpg', width: 1920, height: 1200, caption: 'While the demo service is down', device: 'desktop' },
-        { src: '/projects/statusping/timeline.jpg', width: 1920, height: 1200, caption: 'One incident step by step, timed from real events', device: 'desktop' },
-        { src: '/projects/statusping/pipeline.jpg', width: 1920, height: 1200, caption: 'Live pipeline: a failed check on its way through Kafka to the webhook', device: 'desktop' },
-        { src: '/projects/statusping/mobile.jpg', width: 750, height: 1624, caption: 'Phone layout', device: 'mobile' },
+        { src: '/projects/statusping/poster.jpg', width: 1450, height: 790, caption: 'Monitors: every service with 90 days of uptime and response times', device: 'desktop' },
+        { src: '/projects/statusping/monitor.jpg', width: 1450, height: 790, caption: 'One monitor: response time, uptime and its incidents', device: 'desktop' },
+        { src: '/projects/statusping/incidents.jpg', width: 1450, height: 790, caption: 'Incidents, each with what failed and the alerts sent', device: 'desktop' },
+        { src: '/projects/statusping/alerts.jpg', width: 1450, height: 790, caption: 'Alerts: webhook destinations and every alert sent', device: 'desktop' },
+        { src: '/projects/statusping/status-page.jpg', width: 1450, height: 790, caption: 'The public status page', device: 'desktop' },
+        { src: '/projects/statusping/mobile.jpg', width: 753, height: 1540, caption: 'The dashboard on a phone', device: 'mobile' },
       ],
       highlights: [
         'Check results go through Kafka (Event Hubs in Azure), keyed by monitor so they arrive in order.',
@@ -223,14 +223,14 @@ export const config = {
         'A checker publishes results to Kafka, an incident worker decides when a site is down and writes to Postgres and Redis, and the API serves the status page through API Management. It runs on AKS in Azure, and the Helm chart and the Terraform are also tested in CI on a kind cluster and with terraform test.',
       specs: [
         { label: 'Backend', items: ['.NET 10', 'ASP.NET Core', 'Confluent.Kafka', 'PostgreSQL', 'Redis'] },
-        { label: 'Frontend', items: ['React status page'] },
+        { label: 'Frontend', items: ['React dashboard and status page'] },
         {
           label: 'Cloud and DevOps',
           items: ['AKS', 'Helm', 'Event Hubs', 'API Management', 'Key Vault', 'Workload identity', 'Terraform', 'OpenTelemetry'],
         },
         { label: 'Testing', items: ['xUnit', 'Kubernetes end-to-end on kind', 'terraform test', 'Event Hubs emulator'] },
       ],
-      liveLinks: [{ label: 'Open StatusPing', href: 'https://delightful-sand-0c7ad2e0f.8.azurestaticapps.net' }],
+      liveLinks: [{ label: 'Open the demo', href: 'https://statusping8194e.eastus2.cloudapp.azure.com/demo' }],
       codeNote: 'The source code is private for now. Code on request.',
     },
     {
